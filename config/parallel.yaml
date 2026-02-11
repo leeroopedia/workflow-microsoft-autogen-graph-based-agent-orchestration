@@ -1,0 +1,50 @@
+# Parallel fan-out / fan-in configuration
+#
+# A coordinator agent fans out to multiple specialist agents that work
+# concurrently, then a synthesizer merges their outputs.
+
+model:
+  model: "gpt-4o"
+
+termination:
+  text_mention: "TERMINATE"
+  max_messages: 25
+
+max_turns: 20
+
+agents:
+  coordinator:
+    name: "coordinator"
+    system_message: >
+      You are a coordinator. Describe the task clearly so that multiple
+      specialist agents can work on different aspects in parallel.
+    description: "Coordinates parallel agent work."
+
+  analyst:
+    name: "analyst"
+    system_message: >
+      You are a data analyst. Focus on the quantitative and analytical
+      aspects of the task. Provide data-driven insights.
+    description: "Handles quantitative analysis."
+
+  creative:
+    name: "creative"
+    system_message: >
+      You are a creative thinker. Focus on innovative and creative
+      aspects of the task. Propose novel approaches.
+    description: "Handles creative ideation."
+
+  synthesizer:
+    name: "synthesizer"
+    system_message: >
+      You are a synthesizer. Combine the analytical and creative inputs
+      into a unified, coherent output. End with TERMINATE when done.
+    description: "Merges parallel outputs into a final result."
+
+graph:
+  pattern: "parallel"
+  source: "coordinator"
+  parallel_agents:
+    - "analyst"
+    - "creative"
+  sink: "synthesizer"

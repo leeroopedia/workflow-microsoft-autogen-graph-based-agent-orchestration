@@ -1,0 +1,60 @@
+# Graph-Based Agent Orchestration - Default Configuration
+#
+# Copy this file and adjust to your needs.
+# API keys can also be set via environment variables (see .env.example).
+
+model:
+  model: "gpt-4o"
+  # api_key: "sk-..."          # Or set OPENAI_API_KEY env var
+  # base_url: "https://..."    # For Azure OpenAI or compatible endpoints
+  # organization: "org-..."
+
+# Termination conditions (combined with OR logic)
+termination:
+  text_mention: "TERMINATE"    # Stop when any agent outputs this text
+  max_messages: 20             # Safety limit on total messages
+
+# Maximum execution turns (graph traversal steps)
+max_turns: 15
+
+# --- Agent definitions for the example workflow ---
+agents:
+  planner:
+    name: "planner"
+    system_message: >
+      You are a planning agent. Given a task, break it down into clear,
+      actionable steps. Output a numbered plan.
+    description: "Breaks tasks into step-by-step plans."
+
+  researcher:
+    name: "researcher"
+    system_message: >
+      You are a research agent. Given a plan or question, provide detailed
+      factual information and analysis. Be thorough and cite your reasoning.
+    description: "Researches and provides detailed information."
+
+  writer:
+    name: "writer"
+    system_message: >
+      You are a writing agent. Given research and a plan, produce a
+      well-structured, clear, and concise final output. When you are
+      satisfied with the result, end your message with TERMINATE.
+    description: "Produces polished final output."
+
+  reviewer:
+    name: "reviewer"
+    system_message: >
+      You are a review agent. Evaluate the quality of the provided content.
+      If it meets the quality bar, respond with APPROVE. If it needs
+      improvement, provide specific feedback for revision.
+    description: "Reviews and approves or requests revisions."
+
+# --- Graph topology ---
+# Choose a pattern: sequential, parallel, conditional, cyclic, or custom
+graph:
+  pattern: "sequential"    # One of: sequential, parallel, conditional, cyclic, custom
+  # For sequential: agents execute in the order listed
+  agent_order:
+    - "planner"
+    - "researcher"
+    - "writer"

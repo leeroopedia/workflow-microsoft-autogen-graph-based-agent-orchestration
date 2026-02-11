@@ -1,0 +1,61 @@
+# Cyclic review loop configuration
+#
+# A writer drafts content, a reviewer evaluates it, and the process
+# loops until the reviewer outputs "APPROVE".
+
+model:
+  model: "gpt-4o"
+
+termination:
+  max_messages: 30
+
+max_turns: 20
+
+agents:
+  writer:
+    name: "writer"
+    system_message: >
+      You are a writing agent. Draft or revise content based on the task
+      and any reviewer feedback. Produce high-quality, well-structured text.
+    description: "Drafts and revises content."
+
+  reviewer:
+    name: "reviewer"
+    system_message: >
+      You are a review agent. Evaluate the writer's output for quality,
+      accuracy, and completeness. If the content meets the bar, respond
+      with exactly "APPROVE" as part of your message. Otherwise, provide
+      specific actionable feedback for the writer to address.
+    description: "Reviews content and approves or requests revisions."
+
+  finalizer:
+    name: "finalizer"
+    system_message: >
+      You are a finalizer. Take the approved content and format it as a
+      polished final deliverable. End your message with TERMINATE.
+    description: "Produces the final polished output."
+
+graph:
+  pattern: "cyclic"
+  loop_agents:
+    - "writer"
+    - "reviewer"
+  exit_condition: "APPROVE"
+  exit_agent: "finalizer"
+
+# Message filters for loop agents to prevent context explosion
+message_filters:
+  writer:
+    - source: "reviewer"
+      position: "last"
+      count: 1
+    - source: "writer"
+      position: "last"
+      count: 1
+  reviewer:
+    - source: "writer"
+      position: "last"
+      count: 1
+    - source: "reviewer"
+      position: "last"
+      count: 1
